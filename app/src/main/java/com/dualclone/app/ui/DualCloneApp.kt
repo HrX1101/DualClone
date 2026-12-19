@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -320,7 +321,7 @@ private fun ScreenHeading(title: String, subtitle: String) {
 private fun BentoTile(
     modifier: Modifier = Modifier,
     accent: Boolean = false,
-    content: @Composable Column.() -> Unit
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val bg = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
     val fg = if (accent) Color.White else MaterialTheme.colorScheme.onSurface
