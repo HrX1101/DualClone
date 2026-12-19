@@ -3,8 +3,12 @@ package com.dualclone.app.ui
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -205,7 +210,7 @@ fun DualCloneApp() {
                         Text("ক্লোন করার মতো অ্যাপ", fontWeight = FontWeight.SemiBold)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f, fill = false)) {
                             items(installedApps.take(30)) { app ->
-                                AppRow(app.first, app.second, clones.any { it.packageName == app.first },
+                                AppRow(app.first, app.second, app.third, clones.any { it.packageName == app.first },
                                     onAction = { if (clones.any { it.packageName == app.first }) {
                                         engine.open(app.first).onFailure { message = it.message }
                                     } else createClone(app.first) })
@@ -254,7 +259,7 @@ fun DualCloneApp() {
                             items(clones) { clone ->
                                 BentoTile {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        CloneBadge(1)
+                                        CloneBadge(1, clone.icon)
                                         Column(Modifier.weight(1f).padding(start = 10.dp)) {
                                             Text(clone.label, fontWeight = FontWeight.SemiBold)
                                             SmallMeta(clone.packageName)
@@ -355,12 +360,15 @@ private fun StatusDot(ok: Boolean) {
 }
 
 @Composable
-private fun CloneBadge(number: Int) {
+private fun CloneBadge(number: Int, source: Drawable? = null) {
     Box(contentAlignment = Alignment.BottomEnd) {
         Box(
             modifier = Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)).background(Color(0xFF2D6BE4)),
             contentAlignment = Alignment.Center
-        ) { Text("A", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge) }
+        ) {
+            if (source != null) Image(bitmap = source.toBitmap().asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
+            else Text("A", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+        }
         Box(
             modifier = Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
@@ -369,7 +377,7 @@ private fun CloneBadge(number: Int) {
 }
 
 @Composable
-private fun AppRow(packageName: String, label: String, cloned: Boolean, onAction: () -> Unit) {
+private fun AppRow(packageName: String, label: String, icon: Drawable, cloned: Boolean, onAction: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -377,7 +385,7 @@ private fun AppRow(packageName: String, label: String, cloned: Boolean, onAction
         Box(
             modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
-        ) { Text(label.take(1).uppercase(), fontWeight = FontWeight.Bold) }
+        ) { Image(bitmap = icon.toBitmap().asImageBitmap(), contentDescription = label, modifier = Modifier.fillMaxSize()) }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
             Text(label, fontWeight = FontWeight.SemiBold)
             SmallMeta(packageName)
@@ -396,5 +404,15 @@ private fun SettingTile(title: String, subtitle: String, checked: Boolean, onChe
             }
             Switch(checked = checked, onCheckedChange = onChecked)
         }
+    }
+}
+
+private fun Drawable.toBitmap(): Bitmap {
+    val width = intrinsicWidth.takeIf { it > 0 } ?: 96
+    val height = intrinsicHeight.takeIf { it > 0 } ?: 96
+    return Bitmap.createBitmap(width.coerceAtMost(256), height.coerceAtMost(256), Bitmap.Config.ARGB_8888).also { bitmap ->
+        val canvas = Canvas(bitmap)
+        setBounds(0, 0, canvas.width, canvas.height)
+        draw(canvas)
     }
 }
