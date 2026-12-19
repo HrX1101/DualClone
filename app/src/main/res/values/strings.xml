@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Dual Clone</string>
+    <string name="admin_description">Dual Clone manages a separate work profile for cloned apps.</string>
+</resources>
