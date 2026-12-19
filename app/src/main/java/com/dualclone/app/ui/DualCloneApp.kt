@@ -233,7 +233,7 @@ fun DualCloneApp() {
                         Text("অ্যাপ বেছে নাও", fontWeight = FontWeight.SemiBold)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f, fill = false)) {
                             items(installedApps.take(40)) { app ->
-                                AppRow(app.first, app.second, clones.any { it.packageName == app.first }, onAction = {
+                                AppRow(app.first, app.second, app.third, clones.any { it.packageName == app.first }, onAction = {
                                     if (clones.any { it.packageName == app.first }) {
                                         message = "এই অ্যাপটি ইতিমধ্যে ক্লোন তালিকায় আছে।"
                                     } else createClone(app.first)
