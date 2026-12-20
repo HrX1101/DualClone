@@ -66,6 +66,9 @@ private enum class MainTab { HOME, CLONES, SETTINGS }
 private enum class Screen { DETECT, HOME, CREATE, CLONES, SETTINGS }
 
 private val BentoLight = Color(0xFFE6EEEC)
+private val BentoAccent = Color(0xFF0A7F71)
+private val BentoInk = Color(0xFF10201E)
+private val BentoSoft = Color(0xFFD4F0EB)
 private val BentoDark = Color(0xFF0A1312)
 private val BentoMuted = Color(0xFF71837F)
 
@@ -118,12 +121,12 @@ fun DualCloneApp() {
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = BentoLight,
         bottomBar = {
             Surface(
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = BentoInk,
                 shadowElevation = 8.dp
             ) {
                 NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
@@ -155,7 +158,7 @@ fun DualCloneApp() {
         ) {
             when (screen) {
                 Screen.DETECT -> {
-                    ScreenHeading("ফোন পরীক্ষা", "তোমার ফোনের জন্য সেরা পদ্ধতি বেছে নেওয়া হচ্ছে")
+                    ScreenHeading("ফোন পরীক্ষা", "সেরা পদ্ধতি বেছে নেওয়া হয়েছে")
                     BentoTile(accent = true) {
                         SmallMeta("নির্বাচিত পদ্ধতি", true)
                         Text("ওয়ার্ক প্রোফাইল", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.White)
@@ -174,7 +177,7 @@ fun DualCloneApp() {
                         }
                     }
                     BentoTile {
-                        Text("ডিভাইস", fontWeight = FontWeight.SemiBold)
+                        Text("ফোন কোম্পানি", fontWeight = FontWeight.SemiBold)
                         Text(capabilities.manufacturer, style = MaterialTheme.typography.titleLarge)
                         SmallMeta(if (capabilities.supported) "Work Profile প্রস্তুত" else "এই ফোনে Work Profile সাপোর্ট নাও থাকতে পারে")
                     }
@@ -226,7 +229,7 @@ fun DualCloneApp() {
                     ScreenHeading("ক্লোন তৈরি", "যে অ্যাপটি আলাদা প্রোফাইলে চালাতে চাও")
                     BentoTile(accent = true) {
                         SmallMeta("তৈরির ধাপ", true)
-                        Text("আলাদা জায়গা তৈরি → অ্যাপ কপি → আইকন ও ব্যাজ", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("আলাদা প্রোফাইল → অ্যাপ যোগ → আলাদা ডেটা", color = Color.White, fontWeight = FontWeight.SemiBold)
                         SmallMeta("Android Work Profile ব্যবহার করা হবে।", true)
                     }
                     BentoTile {
@@ -328,13 +331,13 @@ private fun BentoTile(
     accent: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val bg = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-    val fg = if (accent) Color.White else MaterialTheme.colorScheme.onSurface
+    val bg = if (accent) BentoAccent else Color.White
+    val fg = if (accent) Color.White else BentoInk
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = bg),
-        border = if (accent) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = if (accent) null else null
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -347,7 +350,7 @@ private fun BentoTile(
 @Composable
 private fun SmallMeta(text: String, onAccent: Boolean = false) {
     Text(text, style = MaterialTheme.typography.bodySmall,
-        color = if (onAccent) Color.White.copy(alpha = .78f) else BentoMuted)
+        color = if (onAccent) Color.White.copy(alpha = .78f) else Color(0xFF56696A))
 }
 
 @Composable
@@ -370,7 +373,7 @@ private fun CloneBadge(number: Int, source: Drawable? = null) {
             else Text("A", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
         }
         Box(
-            modifier = Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+            modifier = Modifier.size(22.dp).clip(CircleShape).background(BentoAccent),
             contentAlignment = Alignment.Center
         ) { Text(number.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
     }
@@ -383,7 +386,7 @@ private fun AppRow(packageName: String, label: String, icon: Drawable, cloned: B
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(BentoSoft),
             contentAlignment = Alignment.Center
         ) { Image(bitmap = icon.toBitmap().asImageBitmap(), contentDescription = label, modifier = Modifier.fillMaxSize()) }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
